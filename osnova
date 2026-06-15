@@ -1,0 +1,254 @@
+class Student:
+    """Студент: ім'я, група, середній бал, вік."""
+
+    def __init__(self, name, group, gpa, age):
+        self.name = name
+        self.group = group
+        self.gpa = gpa
+        self.age = age
+
+    def __str__(self):
+        return (f"{self.name:<20} | Група: {self.group:<10} | "
+                f"Бал: {self.gpa:6.2f} | Вік: {self.age}")
+
+
+students = []
+
+
+def show_welcome():
+    print("=" * 60)
+    print("       Вітаємо у програмі обліку студентів!")
+    print("          Електронний журнал у консолі")
+    print("=" * 60)
+
+
+def show_menu():
+    print("\n--- Меню ---")
+    print("1 — Додати студента")
+    print("2 — Показати всіх")
+    print("3 — Знайти за іменем")
+    print("4 — Оновити студента")
+    print("5 — Видалити студента")
+    print("6 — Сортувати за середнім балом")
+    print("7 — Статистика (середній/мін/макс)")
+    print("8 — Список стипендіатів")
+    print("0 — Вихід")
+
+
+def add_student():
+    print("\n— Додавання нового студента —")
+    name = input("Ім'я: ").strip()
+    if not name:
+        print("Ім'я не може бути порожнім.")
+        return
+
+    group = input("Група: ").strip()
+    if not group:
+        print("Назва групи не може бути порожньою.")
+        return
+
+    try:
+        gpa = float(input("Середній бал (0–100): "))
+        age = int(input("Вік: "))
+    except ValueError:
+        print("Помилка: бал має бути числом, вік — цілим числом.")
+        return
+
+    if gpa < 0 or gpa > 100:
+        print("Бал має бути в межах 0–100.")
+        return
+
+    if age < 14 or age > 100:
+        print("Вік має бути в межах 14–100.")
+        return
+
+    students.append(Student(name, group, gpa, age))
+    print(f"Студента '{name}' додано.")
+
+
+def print_all():
+    if not students:
+        print("Список студентів порожній.")
+        return
+    print(f"\nВсього студентів: {len(students)}")
+    print("-" * 70)
+    for i, s in enumerate(students, 1):
+        print(f"{i:2}. {s}")
+    print("-" * 70)
+
+
+def find_student():
+    query = input("Введіть ім'я (або його частину): ").strip().lower()
+    if not query:
+        print("Порожній запит.")
+        return
+
+    found = [s for s in students if query in s.name.lower()]
+    if not found:
+        print("Студентів за цим запитом не знайдено.")
+        return
+
+    print(f"Знайдено студентів: {len(found)}")
+    for s in found:
+        print(s)
+
+
+def update_student():
+    name = input("Введіть ім'я студента для оновлення: ").strip().lower()
+
+    for s in students:
+        if s.name.lower() == name:
+            print("Натисніть Enter, щоб залишити поле без змін.")
+
+            new_name = input(f"Нове ім'я ({s.name}): ").strip()
+            if new_name:
+                s.name = new_name
+
+            new_group = input(f"Нова група ({s.group}): ").strip()
+            if new_group:
+                s.group = new_group
+
+            new_gpa = input(f"Новий бал ({s.gpa}): ").strip()
+            if new_gpa:
+                try:
+                    value = float(new_gpa)
+                    if 0 <= value <= 100:
+                        s.gpa = value
+                    else:
+                        print("Бал має бути 0–100 — залишено старе значення.")
+                except ValueError:
+                    print("Невірний формат — залишено старе значення.")
+
+            new_age = input(f"Новий вік ({s.age}): ").strip()
+            if new_age:
+                try:
+                    value = int(new_age)
+                    if 14 <= value <= 100:
+                        s.age = value
+                    else:
+                        print("Вік має бути 14–100 — залишено старе значення.")
+                except ValueError:
+                    print("Невірний формат — залишено старе значення.")
+
+            print("Дані студента оновлено.")
+            return
+
+    print("Студента з таким ім'ям не знайдено.")
+
+
+def delete_student():
+    name = input("Введіть ім'я студента для видалення: ").strip().lower()
+    for s in students:
+        if s.name.lower() == name:
+            students.remove(s)
+            print(f"Студента '{s.name}' видалено.")
+            return
+    print("Студента з таким ім'ям не знайдено.")
+
+
+def bubble_sort_by_gpa():
+    n = len(students)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if students[j].gpa < students[j + 1].gpa:
+                students[j], students[j + 1] = students[j + 1], students[j]
+    print("Студентів відсортовано за середнім балом (за спаданням).")
+    print_all()
+
+
+def average_gpa():
+    if not students:
+        return 0.0
+    return sum(s.gpa for s in students) / len(students)
+
+
+def average_age():
+    if not students:
+        return 0.0
+    return sum(s.age for s in students) / len(students)
+
+
+def show_statistics():
+    if not students:
+        print("Список порожній — немає для чого рахувати статистику.")
+        return
+
+    gpas = [s.gpa for s in students]
+    avg = average_gpa()
+    minimum = min(gpas)
+    maximum = max(gpas)
+
+    excellent = sum(1 for g in gpas if g >= 90)
+    good = sum(1 for g in gpas if 75 <= g < 90)
+    satisfactory = sum(1 for g in gpas if 60 <= g < 75)
+    failing = sum(1 for g in gpas if g < 60)
+
+    n = len(students)
+    excellent_pct = excellent / n * 100
+    good_pct = good / n * 100
+    satisfactory_pct = satisfactory / n * 100
+    failing_pct = failing / n * 100
+
+    print(f"\n--- Статистика ---")
+    print(f"Кількість студентів:    {n}")
+    print(f"Середній бал:           {avg:.2f}")
+    print(f"Середній вік:           {average_age():.1f}")
+    print(f"Мінімальний бал:        {minimum:.2f}")
+    print(f"Максимальний бал:       {maximum:.2f}")
+    print(f"\nРозподіл за оцінками:")
+    print(f"  Відмінно (90–100):    {excellent} ({excellent_pct:.1f}%)")
+    print(f"  Добре (75–89):        {good} ({good_pct:.1f}%)")
+    print(f"  Задовільно (60–74):   {satisfactory} ({satisfactory_pct:.1f}%)")
+    print(f"  Незадовільно (<60):   {failing} ({failing_pct:.1f}%)")
+
+
+def show_scholarship_list():
+    if not students:
+        print("Список порожній.")
+        return
+
+    scholars = [s for s in students if s.gpa >= 75]
+    if not scholars:
+        print("Стипендіатів немає (потрібен бал >=75).")
+        return
+
+    print(f"\n--- Список стипендіатів (бал >=75) ---")
+    print(f"Всього: {len(scholars)} із {len(students)}")
+    print("-" * 70)
+    for i, s in enumerate(scholars, 1):
+        print(f"{i:2}. {s}")
+    print("-" * 70)
+
+
+def main():
+    show_welcome()
+
+    while True:
+        show_menu()
+        choice = input("Ваш вибір: ").strip()
+
+        if choice == "1":
+            add_student()
+        elif choice == "2":
+            print_all()
+        elif choice == "3":
+            find_student()
+        elif choice == "4":
+            update_student()
+        elif choice == "5":
+            delete_student()
+        elif choice == "6":
+            bubble_sort_by_gpa()
+        elif choice == "7":
+            show_statistics()
+        elif choice == "8":
+            show_scholarship_list()
+        elif choice == "0":
+            print("Дякуємо! До побачення!")
+            break
+        else:
+            print("Невідома команда. Спробуйте ще раз.")
+
+
+if __name__ == "__main__":
+    main()
